@@ -1,4 +1,5 @@
 import { Star } from "lucide-react";
+import { areaOptions } from "../lib/areas";
 import { useMemo } from "react";
 import type { Facets, FacetValue } from "../lib/api";
 import { hasActiveFilters, type Filters } from "../lib/filters";
@@ -29,14 +30,14 @@ const byOrder = (order: string[]) => (a: Option, b: Option) => order.indexOf(a.v
 
 /** Every way to narrow the list, in one row. */
 export function FilterBar({ filters, facets, onChange, onReset, hidden = [] }: Props) {
-  const { t, tx } = useI18n();
+  const { t, tx, lang } = useI18n();
   const options = useMemo(
     () => ({
       // The three core areas are fixed, so their names are known before the counts arrive.
       topics: facets
         ? toOptions(facets.topics, tx, "topic").sort(byOrder(TOPIC_ORDER))
         : TOPIC_ORDER.map((value) => ({ value, label: tx("topic", value) })),
-      areas: toOptions(facets?.areas),
+      areas: areaOptions(facets?.areas, lang),
       divisions: toOptions(facets?.divisions),
       languages: toOptions(facets?.languages, tx, "language"),
       outcomes: toOptions(facets?.outcomes, tx, "outcome"),
@@ -86,9 +87,6 @@ export function FilterBar({ filters, facets, onChange, onReset, hidden = [] }: P
         icon={<Star size={12} strokeWidth={1.75} fill={filters.starred ? "currentColor" : "none"} aria-hidden />}
       >
         {t("filter.starred")}
-      </ToggleChip>
-      <ToggleChip pressed={filters.ingested} onChange={(ingested) => onChange({ ingested })}>
-        {t("filter.ingested")}
       </ToggleChip>
       {hasActiveFilters(filters) && (
         <button type="button" onClick={onReset} className="h-7 rounded-md px-1.5 text-[12px] text-muted hover:text-ink">

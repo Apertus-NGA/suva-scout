@@ -62,18 +62,24 @@ export function RelevanceCard({ relevance, onShowScoring }: Props) {
         {how}
       </header>
 
-      <div className="flex items-center gap-4 px-5 pb-1 pt-4">
+      {/* Closed by default, so the summaries below are on screen at once; the score line opens the detail. */}
+      <details className="group">
+      <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-3.5 [&::-webkit-details-marker]:hidden">
         <span className="font-serif text-[34px] leading-10 tracking-[-0.02em] tabular-nums text-ink">{relevance.score}</span>
         <div className="min-w-0 flex-1">
           <div className="text-[13px] font-medium text-ink">{t(relevance.suspected ? "rel.suspected" : "rel.possible")}</div>
           <div className="mt-1.5 h-[3px] w-full max-w-[220px] overflow-hidden rounded-full bg-line" aria-hidden>
             <span
-              className={cn("block h-full rounded-full", relevance.suspected ? "bg-accent" : "bg-line-strong")}
+              className="block h-full rounded-full bg-accent"
               style={{ width: `${relevance.score}%` }}
             />
           </div>
         </div>
-      </div>
+        <span className="flex shrink-0 items-center gap-1 text-[12px] text-muted group-hover:text-ink">
+          {t("rel.details")}
+          <ChevronRight size={13} strokeWidth={1.75} className="transition-transform group-open:rotate-90" aria-hidden />
+        </span>
+      </summary>
 
       {relevance.rules.length === 0 ? (
         <p className="px-5 pb-4 pt-2 text-[13px] leading-5 text-muted">{t("rel.oldRun")}</p>
@@ -110,25 +116,7 @@ export function RelevanceCard({ relevance, onShowScoring }: Props) {
         </div>
       )}
 
-      {relevance.rules.length > 0 && (
-        <details className="group border-t border-line">
-          <summary className="flex h-10 cursor-pointer list-none items-center gap-1.5 px-5 text-[12px] text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-            <ChevronRight size={13} strokeWidth={1.75} className="transition-transform group-open:rotate-90" aria-hidden />
-            {t("rel.allRules", { n: relevance.rules.length })}
-          </summary>
-          <ul className="px-5 pb-4">
-            {relevance.rules.map((rule) => (
-              <li key={rule.rule} className="flex h-7 items-center gap-3 border-t border-line text-[12px] first:border-t-0">
-                <span className={cn("min-w-0 flex-1 truncate", rule.applies ? "text-ink" : "text-faint")}>{tx("rule", rule.rule)}</span>
-                <span className="w-[92px] shrink-0 text-faint">{t(rule.source === "apertus" ? "rel.apertus" : "rel.code")}</span>
-                <span className={cn("w-[110px] shrink-0 text-right", rule.applies ? "text-muted" : "text-faint")}>
-                  {rule.applies ? t(rule.effect < 0 ? "scoring.lowers" : rule.effect > 0 ? "scoring.raises" : "rel.noWeight") : t("rel.notApplies")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+      </details>
     </section>
   );
 }

@@ -2,7 +2,8 @@ import { ArrowDown, ArrowUp, Star } from "lucide-react";
 import type { ReactNode } from "react";
 import type { RelevanceAction, Ruling } from "../lib/api";
 import type { Order, SortKey } from "../lib/filters";
-import { useI18n, type I18n, type Key } from "../lib/i18n";
+import { areaLabel } from "../lib/areas";
+import { useI18n, type I18n, type Key, type Lang } from "../lib/i18n";
 import { StatusCell } from "./StatusCell";
 import { Score } from "./Score";
 import { cn } from "./ui/cn";
@@ -20,17 +21,17 @@ type Props = {
 type Column = { title: Key; width?: number; sort?: SortKey; firstOrder?: Order; wide?: boolean };
 
 const COLUMNS: Column[] = [
-  { title: "col.score", width: 108, sort: "score", firstOrder: "desc" },
+  { title: "col.score", width: 96, sort: "score", firstOrder: "desc" },
   { title: "col.docket", width: 148, sort: "docket", firstOrder: "asc" },
   { title: "col.subject", sort: "area", firstOrder: "asc" },
   { title: "col.decided", width: 108, sort: "decision_date", firstOrder: "desc" },
   { title: "col.published", width: 108, sort: "publication_date", firstOrder: "desc" },
-  { title: "col.outcome", width: 176, wide: true },
-  { title: "col.status", width: 268, sort: "status", firstOrder: "desc" },
+  { title: "col.outcome", width: 136, wide: true },
+  { title: "col.status", width: 280, sort: "status", firstOrder: "desc" },
 ];
 
 export function RulingsTable({ rulings, sort, order, onSort, onDecide, onOpen }: Props) {
-  const { t, tx, formatDate } = useI18n();
+  const { t, tx, lang, formatDate } = useI18n();
   return (
     <table className="w-full table-fixed border-separate border-spacing-0">
       <colgroup>
@@ -95,13 +96,10 @@ export function RulingsTable({ rulings, sort, order, onSort, onDecide, onOpen }:
             <Cell>
               <div className="flex items-center gap-2">
                 <span className="truncate text-ink" title={ruling.subject ?? undefined}>
-                  {ruling.title ?? ruling.area ?? "–"}
+                  {ruling.title ?? (areaLabel(ruling.area, lang) || "–")}
                 </span>
-                {ruling.is_new && (
-                  <span className="shrink-0 rounded border border-line-strong px-1 text-[11px] leading-4 text-muted">{t("ruling.new")}</span>
-                )}
               </div>
-              <div className="truncate text-[12px] leading-[18px] text-faint">{meta(ruling, tx)}</div>
+              <div className="truncate text-[12px] leading-[18px] text-faint">{meta(ruling, tx, lang)}</div>
             </Cell>
             <Cell className="tabular-nums text-muted">{formatDate(ruling.decision_date)}</Cell>
             <Cell className="tabular-nums text-muted">{formatDate(ruling.publication_date)}</Cell>
@@ -117,9 +115,9 @@ export function RulingsTable({ rulings, sort, order, onSort, onDecide, onOpen }:
 }
 
 /** Second line under the title: the area of law (unless it already is the title) and the language. */
-function meta(ruling: Ruling, tx: I18n["tx"]): string {
+function meta(ruling: Ruling, tx: I18n["tx"], lang: Lang): string {
   const parts: string[] = [];
-  if (ruling.area && ruling.title) parts.push(ruling.area);
+  if (ruling.area && ruling.title) parts.push(areaLabel(ruling.area, lang));
   if (ruling.language) parts.push(tx("language", ruling.language));
   return parts.join(" · ");
 }

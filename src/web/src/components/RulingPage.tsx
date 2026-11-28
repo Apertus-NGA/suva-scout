@@ -4,9 +4,11 @@ import {
   ApiError, confirmSummary, decideRelevance, fetchRuling, generateSummaries, reviseSummary, saveSummary, unconfirmSummary,
   type RelevanceAction, type RulingDetail, type Status, type SummaryLanguage,
 } from "../lib/api";
+import { areaLabel } from "../lib/areas";
 import { useI18n } from "../lib/i18n";
 import { locate, merge, sentencesOf, type Range } from "../lib/provenance";
 import { RelevanceCard } from "./RelevanceCard";
+import { SCROLL_KEY } from "./ScoringPage";
 import { Button, SummaryCard, Working } from "./SummaryCard";
 import { cn } from "./ui/cn";
 
@@ -26,7 +28,7 @@ const STATUS_STYLE: Record<Status, string> = {
 
 /** One ruling: its facts and full text on the left; on the right why it has its score, then its two summaries. Nothing here needs bger.ch. */
 export function RulingPage({ rulingId, onBack, onChanged, onShowScoring }: Props) {
-  const { t, tx, formatDate } = useI18n();
+  const { t, tx, lang, formatDate } = useI18n();
   const [detail, setDetail] = useState<RulingDetail | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState<Busy | null>(null);
@@ -106,8 +108,8 @@ export function RulingPage({ rulingId, onBack, onChanged, onShowScoring }: Props
         <div className="mt-2 flex items-start justify-between gap-8">
           <div className="min-w-0">
             <h1 className="font-serif text-[25px] leading-8 tracking-[-0.01em] text-ink">{ruling.docket}</h1>
-            <p className="mt-0.5 text-[14px] leading-6 text-ink">{ruling.title ?? ruling.area ?? ""}</p>
-            <p className="text-[12px] leading-5 text-faint">{ruling.title ? ruling.area : ""}</p>
+            <p className="mt-0.5 text-[14px] leading-6 text-ink">{ruling.title ?? areaLabel(ruling.area, lang)}</p>
+            <p className="text-[12px] leading-5 text-faint">{ruling.title ? areaLabel(ruling.area, lang) : ""}</p>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-2.5">
             <span title={tx("statusHint", ruling.status)} className={cn("inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[12px] font-medium", STATUS_STYLE[ruling.status])}>
@@ -200,6 +202,10 @@ export function RulingPage({ rulingId, onBack, onChanged, onShowScoring }: Props
                 summary={summaries[language]}
                 text={detail.text}
                 revisions={detail.revisions ?? []}
+                onShowConfidence={() => {
+                  sessionStorage.setItem(SCROLL_KEY, "confidence");
+                  onShowScoring();
+                }}
                 busy={busyFor(language)}
                 active={focus?.language === language ? focus.index : null}
                 selected={selected?.language === language ? selected.index : null}

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FilterBar } from "./components/FilterBar";
-import { LearningPage } from "./components/LearningPage";
 import { Pagination } from "./components/Pagination";
 import { RulingPage } from "./components/RulingPage";
 import { RulingsTable } from "./components/RulingsTable";
@@ -111,12 +110,13 @@ export default function App() {
             </div>
             <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
               {isList && <SearchInput value={filters.q} onChange={onSearch} placeholder={t("app.search")} clearLabel={t("app.clearSearch")} />}
-              <UpdateControl
-                status={updates.status}
-                failedToStart={updates.error}
-                onStart={updates.start}
-                onShowAdded={() => open("rulings", { ingested: true, sort: "publication_date", order: "desc" })}
-              />
+              {view.key === "inbox" && (
+                <UpdateControl
+                  status={updates.status}
+                  failedToStart={updates.error}
+                  onStart={updates.start}
+                />
+              )}
             </div>
           </div>
           {isList && (
@@ -134,7 +134,7 @@ export default function App() {
 
         {!isList ? (
           <div className="min-h-0 flex-1 overflow-y-auto">
-            {view.key === "scoring" ? <ScoringPage /> : <LearningPage version={attempt} />}
+            <ScoringPage />
           </div>
         ) : (
           <section className="mx-6 mb-6 flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl bg-surface">

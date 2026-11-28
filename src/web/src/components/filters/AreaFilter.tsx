@@ -1,22 +1,26 @@
+import type { AreaOption } from "../../lib/areas";
 import { useI18n } from "../../lib/i18n";
 import { FilterChip } from "./FilterChip";
 import { OptionList, summarize, type Option } from "./OptionList";
 
 type Props = {
   topics: Option[];
-  areas: Option[];
+  areas: AreaOption[];
   selectedTopics: string[];
   selectedAreas: string[];
   onChange: (next: { topic: string[]; area: string[] }) => void;
 };
 
 /**
- * Area of law. Two levels: Suva's core areas (one entry each, whatever the ruling's language),
- * and every area as the court names it (German, French or Italian).
+ * Area of law. Two levels: Suva's core areas, and every area of law. Each is one entry, in the interface
+ * language, whatever the language of the rulings; an entry stands for the names the court gives that area.
  */
 export function AreaFilter({ topics, areas, selectedTopics, selectedAreas, onChange }: Props) {
   const { t } = useI18n();
-  const value = summarize([...selectedTopics, ...selectedAreas], [...topics, ...areas]);
+  // The list is filtered on the court's own names; an entry is ticked when one of its names is.
+  const ticked = areas.filter((area) => area.raws.some((raw) => selectedAreas.includes(raw))).map((area) => area.value);
+  const namesOf = (values: string[]) => areas.filter((area) => values.includes(area.value)).flatMap((area) => area.raws);
+  const value = summarize([...selectedTopics, ...ticked], [...topics, ...areas]);
   return (
     <FilterChip label={t("filter.area")} value={value} onClear={() => onChange({ topic: [], area: [] })} width={340}>
       <SectionTitle>{t("filter.area.core")}</SectionTitle>
@@ -25,8 +29,8 @@ export function AreaFilter({ topics, areas, selectedTopics, selectedAreas, onCha
       <SectionTitle>{t("filter.area.all")}</SectionTitle>
       <OptionList
         options={areas}
-        selected={selectedAreas}
-        onChange={(area) => onChange({ topic: selectedTopics, area })}
+        selected={ticked}
+        onChange={(values) => onChange({ topic: selectedTopics, area: namesOf(values) })}
         searchable
         searchPlaceholder={t("filter.area.search")}
       />

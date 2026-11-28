@@ -5,7 +5,7 @@ import { cn } from "./ui/cn";
 
 type Props = { current: ViewKey; onSelect: (view: ViewKey) => void; placeholderScores: boolean };
 
-/** The places of work: inbox, all rulings, summaries, confirmed, learning. */
+/** The places of work: inbox, all rulings, learning, scoring. */
 export function Sidebar({ current, onSelect, placeholderScores }: Props) {
   const { t } = useI18n();
   return (

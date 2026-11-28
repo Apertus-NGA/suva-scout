@@ -1,11 +1,11 @@
-// The six places of work in the sidebar. A list view is the ruling table with a fixed scope:
+// The four places of work in the sidebar. A list view is the ruling table with a fixed scope:
 // the scope is always applied on top of whatever filters the user sets, and its filter chips are hidden.
 
-import { BookCheck, FileText, GraduationCap, Inbox, Library, Scale, type LucideIcon } from "lucide-react";
+import { Inbox, Library, Scale, type LucideIcon } from "lucide-react";
 import type { Filters, Order, SortKey } from "./filters";
 import type { Key } from "./i18n";
 
-export type ViewKey = "inbox" | "rulings" | "summaries" | "confirmed" | "learning" | "scoring";
+export type ViewKey = "inbox" | "rulings" | "scoring";
 
 export type View = {
   key: ViewKey;
@@ -33,24 +33,6 @@ export const VIEWS: View[] = [
     sort: { sort: "score", order: "desc" },
   },
   { key: "rulings", icon: Library, name: "nav.rulings", title: "app.title", hint: null, scope: {} },
-  {
-    key: "summaries",
-    icon: FileText,
-    name: "nav.summaries",
-    title: "nav.summaries",
-    hint: "view.summaries.hint",
-    scope: { summarised: "true" },
-  },
-  {
-    key: "confirmed",
-    icon: BookCheck,
-    name: "nav.confirmed",
-    title: "nav.confirmed",
-    hint: "view.confirmed.hint",
-    scope: { status: ["expert_confirmed"] },
-    hiddenFilters: ["status"],
-  },
-  { key: "learning", icon: GraduationCap, name: "nav.learning", title: "nav.learning", hint: "view.learning.hint" },
   { key: "scoring", icon: Scale, name: "nav.scoring", title: "nav.scoring", hint: "view.scoring.hint" },
 ];
 

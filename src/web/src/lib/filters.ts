@@ -18,6 +18,7 @@ export type Filters = {
   status: string[];
   starred: boolean; // true = only rulings marked for publication
   ingested: boolean; // true = only rulings added by an update
+  summarised: boolean; // true = only rulings with a summary (Suva's or a generated one)
   predicted_relevant: "" | "true" | "false";
   score_min: string; // "" or 0..100
   score_max: string;
@@ -43,10 +44,11 @@ export const DEFAULT_FILTERS: Filters = {
   status: [],
   starred: false,
   ingested: false,
+  summarised: false,
   predicted_relevant: "",
   score_min: "",
   score_max: "",
-  sort: "decision_date",
+  sort: "status",
   order: "desc",
   page: 1,
 };
@@ -62,6 +64,7 @@ export function toUrlParams(f: Filters): URLSearchParams {
   for (const key of LIST_KEYS) for (const value of f[key]) p.append(key, value);
   if (f.starred) p.set("starred", "true");
   if (f.ingested) p.set("ingested", "true");
+  if (f.summarised) p.set("summarised", "true");
   if (f.predicted_relevant) p.set("predicted_relevant", f.predicted_relevant);
   if (f.sort !== DEFAULT_FILTERS.sort || f.order !== DEFAULT_FILTERS.order) {
     p.set("sort", f.sort);
@@ -77,6 +80,7 @@ export function fromUrlParams(p: URLSearchParams): Filters {
   for (const key of LIST_KEYS) f[key] = p.getAll(key);
   f.starred = p.get("starred") === "true";
   f.ingested = p.get("ingested") === "true";
+  f.summarised = p.get("summarised") === "true";
   const predicted = p.get("predicted_relevant");
   f.predicted_relevant = predicted === "true" || predicted === "false" ? predicted : "";
   const sort = p.get("sort") as SortKey | null;

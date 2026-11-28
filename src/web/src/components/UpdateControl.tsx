@@ -11,7 +11,6 @@ type Props = {
   status: UpdatesStatus | null;
   failedToStart: boolean;
   onStart: (range?: Range) => void;
-  onShowAdded: () => void;
 };
 
 const SOURCES: Array<{ key: "bger" | "daily" | "mirror"; label: Key }> = [
@@ -21,7 +20,7 @@ const SOURCES: Array<{ key: "bger" | "daily" | "mirror"; label: Key }> = [
 ];
 
 /** Brings newly published rulings into the list: since the last update, or for chosen publication dates. */
-export function UpdateControl({ status, failedToStart, onStart, onShowAdded }: Props) {
+export function UpdateControl({ status, failedToStart, onStart }: Props) {
   const { t, formatDate } = useI18n();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -87,24 +86,12 @@ export function UpdateControl({ status, failedToStart, onStart, onShowAdded }: P
                     ))}
                   </ul>
                   {!!last.not_confirmed_by_bger && <p className="text-muted">{t("update.unconfirmed", { n: last.not_confirmed_by_bger })}</p>}
-                  {status?.last_assessment && (
-                    <p className={status.last_assessment.status === "ok" ? "text-muted" : "text-ink"}>
-                      {status.last_assessment.status === "ok"
-                        ? t("update.assessed", { n: status.last_assessment.suspected_relevant })
-                        : t("update.notAssessed")}
-                    </p>
-                  )}
+                  {status?.last_assessment && status.last_assessment.status !== "ok" && <p className="text-ink">{t("update.notAssessed")}</p>}
                 </>
               )
             )}
-            {!!status?.ingested_rulings && (
-              <button type="button" onClick={onShowAdded} className="self-start text-[13px] font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
-                {t("update.showNew")}
-              </button>
-            )}
           </Section>
         )}
-        <p className="border-t border-line px-4 py-3 text-[12px] leading-[18px] text-faint">{t("update.safe")}</p>
       </Popover>
     </div>
   );

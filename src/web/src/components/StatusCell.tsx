@@ -10,9 +10,9 @@ type Props = { ruling: Ruling; onDecide: (action: RelevanceAction) => void };
 const STYLE: Record<Status, string> = {
   expert_confirmed: "bg-accent-wash text-accent-text",
   ai_relevant: "border border-line-strong text-ink",
-  potentially_relevant: "text-muted",
-  not_relevant: "text-muted",
-  not_assessed: "text-faint",
+  potentially_relevant: "border border-line text-muted",
+  not_relevant: "border border-line text-muted",
+  not_assessed: "border border-line text-faint",
 };
 
 /**
@@ -22,12 +22,11 @@ const STYLE: Record<Status, string> = {
 export function StatusCell({ ruling, onDecide }: Props) {
   const { t, tx } = useI18n();
   const { status } = ruling;
-  const pill = status === "expert_confirmed" || status === "ai_relevant";
   const decidedHere = ruling.label_basis === "expert_override";
   return (
     // Clicks on the decision buttons must not open the ruling page of the row.
     <div className="flex items-center justify-between gap-2" onClick={(e) => e.stopPropagation()}>
-      <span title={tx("statusHint", status)} className={cn("truncate text-[12px]", pill && "inline-flex h-[22px] shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-2 font-medium", STYLE[status])}>
+      <span title={tx("statusHint", status)} className={cn("inline-flex h-[22px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 text-[12px] font-medium", STYLE[status])}>
         {status === "expert_confirmed" && <Check size={12} strokeWidth={2.5} aria-hidden />}
         {tx("status", status)}
       </span>

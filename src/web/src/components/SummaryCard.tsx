@@ -1,8 +1,8 @@
-import { Check, ChevronDown, LoaderCircle } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, ChevronRight, LoaderCircle } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import type { RefineCheck, Summary, SummaryLanguage, SummarySentence } from "../lib/api";
+import type { Summary, SummaryLanguage, SummarySentence } from "../lib/api";
 import { useI18n, type Key } from "../lib/i18n";
-import { confidenceOf, hasTrace, isRemoved, locate, pieces, sentencesOf } from "../lib/provenance";
+import { confidenceOf, hasTrace, locate, pieces, sentencesOf } from "../lib/provenance";
 import { Popover } from "./ui/Popover";
 import { cn } from "./ui/cn";
 
@@ -23,6 +23,7 @@ type Props = {
   onUnconfirm: () => void;
   onSave: (body: string, confirm: boolean) => void;
   onRevise: (reason: string, note: string) => void;
+  onShowConfidence: () => void;
 };
 
 const NEEDS_NOTE = ["key_point", "wrong_statement", "other"];
@@ -32,7 +33,7 @@ const BADGE = "inline-flex h-[22px] shrink-0 items-center gap-1 rounded-full px-
  * One language of a ruling's summary: read it sentence by sentence against the ruling, edit it, ask Apertus for a
  * defined change, validate it. Selecting a sentence shows its considerations and marks its source in the ruling.
  */
-export function SummaryCard({ language, summary, text, revisions, busy, active, selected, onHover, onSelect, onConfirm, onUnconfirm, onSave, onRevise }: Props) {
+export function SummaryCard({ language, summary, text, revisions, busy, active, selected, onHover, onSelect, onConfirm, onUnconfirm, onSave, onRevise, onShowConfidence }: Props) {
   const { t } = useI18n();
   const [draft, setDraft] = useState<string | null>(null); // not null while editing
   useEffect(() => setDraft(null), [summary?.id]);
@@ -42,28 +43,18 @@ export function SummaryCard({ language, summary, text, revisions, busy, active, 
   const state = !summary ? null : validated ? "summary.gold" : summary.origin === "expert" ? "summary.edited" : "summary.draft";
   const sentences = sentencesOf(summary);
   const confidence = confidenceOf(summary);
-  const mode = summary?.mode?.toLowerCase();
   const problems = summary?.problems ?? [];
-  // With the sentence view, the sentence-level findings of the trace are shown there, not twice.
-  const checks = (summary?.checks ?? [])
-    .map((c) => (sentences.length > 0 ? { ...c, findings: (c.findings ?? []).filter((f) => !f.text) } : c))
-    .filter((c) => sentences.length === 0 || c.step !== "verify" || c.findings.length > 0 || !!c.note);
 
   return (
     <section className="rounded-xl bg-surface">
       <header className="flex h-12 items-center justify-between gap-3 border-b border-line px-5">
         <div className="flex min-w-0 items-center gap-2">
           <h3 className="text-[13px] font-medium text-ink">{t(`summary.${language}` as Key)}</h3>
-          {(mode === "live" || mode === "replay") && (
-            <span title={t(`summary.mode.${mode}.hint` as Key)} className="rounded border border-line-strong px-1 text-[10px] font-medium uppercase leading-4 tracking-[0.06em] text-muted">
-              {t(`summary.mode.${mode}` as Key)}
-            </span>
-          )}
         </div>
         {summary && state && (
           <span className="flex min-w-0 items-center gap-2 text-[12px] text-faint">
             <span className="shrink-0">{t("summary.version", { n: summary.version })}</span>
-            {summary.needs_review === true && !validated && (
+            {(summary.needs_review === true || problems.length > 0) && !validated && (
               <span title={t("summary.needsReview.hint")} className={cn(BADGE, "border border-line text-muted")}>
                 {t("summary.needsReview")}
               </span>
@@ -81,15 +72,30 @@ export function SummaryCard({ language, summary, text, revisions, busy, active, 
 
       <div className="px-5 py-4">
         {summary && !editing && confidence && (
-          <div className="mb-3 flex items-center gap-2.5 text-[12px]" title={[t("summary.confidence.hint"), ...confidence.reasons].join("\n")}>
-            <span className="text-faint">{t("summary.confidence")}</span>
-            <span className="h-[3px] w-[96px] overflow-hidden rounded-full bg-line" aria-hidden>
-              <span className="block h-full rounded-full bg-ink" style={{ width: `${confidence.score}%` }} />
-            </span>
-            <span className="tabular-nums text-muted">
-              {confidence.score} · {t(`summary.level.${confidence.level}` as Key)}
-            </span>
-          </div>
+          <details className="group/conf mb-3 text-[12px]">
+            <summary className="flex cursor-pointer list-none items-center gap-2.5 [&::-webkit-details-marker]:hidden" title={t("summary.confidence.hint")}>
+              <span className="text-faint">{t("summary.confidence")}</span>
+              <span className="h-[3px] w-[96px] overflow-hidden rounded-full bg-line" aria-hidden>
+                <span className="block h-full rounded-full bg-ink" style={{ width: `${confidence.score}%` }} />
+              </span>
+              <span className="tabular-nums text-muted">
+                {confidence.score} · {t(`summary.level.${confidence.level}` as Key)}
+              </span>
+              <ChevronRight size={12} strokeWidth={1.75} className="text-faint transition-transform group-open/conf:rotate-90" aria-hidden />
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onShowConfidence();
+                }}
+                className="ml-auto flex items-center gap-1 text-muted hover:text-ink"
+              >
+                {t("summary.confidence.how")}
+                <ArrowUpRight size={12} strokeWidth={1.75} aria-hidden />
+              </button>
+            </summary>
+            <p className="mt-2 max-w-[62ch] leading-[18px] text-muted">{t("summary.confidence.explain")}</p>
+          </details>
         )}
         {editing ? (
           <textarea
@@ -105,12 +111,6 @@ export function SummaryCard({ language, summary, text, revisions, busy, active, 
         ) : (
           <p className="text-[13px] text-faint">{t("summary.empty")}</p>
         )}
-        {summary && !editing && problems.length > 0 && (
-          <p className="mt-3 text-[12px] leading-[18px] text-muted">
-            {t("summary.checker")}: {problems.join(" · ")}
-          </p>
-        )}
-        {summary && !editing && checks.length > 0 && <Checks checks={checks} />}
       </div>
 
       {summary && (
@@ -179,14 +179,11 @@ type TracedProps = {
 /** The summary with each sentence selectable, and under it what the selected sentence rests on. */
 function Traced({ body, sentences, text, active, selected, onHover, onSelect }: TracedProps) {
   const { t } = useI18n();
-  const removed = sentences.filter(isRemoved);
   const shown = active !== null ? sentences[active] : undefined;
   const sources = shown?.sources ?? [];
   // Passages that cannot be marked in the text shown are quoted here instead.
   const unlocated = sources.filter((source) => source.quote && !(text && locate(text, source)));
   const notes = [
-    shown?.status === "repaired" ? t("summary.trace.repaired") : null,
-    shown && shown.accepted === false ? t("summary.trace.unverified") : null,
     shown && sources.length === 0 ? t("summary.trace.noSource") : null,
   ].filter(Boolean);
 
@@ -246,32 +243,9 @@ function Traced({ body, sentences, text, active, selected, onHover, onSelect }: 
                 ))}
               </div>
             )}
-            {(shown.why_not ?? []).map((reason, i) => (
-              <p key={i} className="mt-1 text-muted">
-                {reason}
-              </p>
-            ))}
           </>
         )}
       </div>
-
-      {removed.length > 0 && (
-        <details className="mt-2 text-[12px] leading-[18px] text-muted">
-          <summary className="cursor-pointer select-none">{t("summary.removed", { n: removed.length })}</summary>
-          <ul className="mt-2 space-y-2">
-            {removed.map((sentence, i) => (
-              <li key={i}>
-                <span className="font-serif text-[13px] leading-5 text-ink line-through decoration-line-strong">{sentence.text}</span>
-                {(sentence.why_not ?? []).map((reason, j) => (
-                  <span key={j} className="block">
-                    {reason}
-                  </span>
-                ))}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
     </>
   );
 }
@@ -336,41 +310,5 @@ export function Button({ primary = false, quiet = false, disabled = false, onCli
     >
       {children}
     </button>
-  );
-}
-
-
-const MARK: Record<RefineCheck["status"], string> = { passed: "✓", corrected: "✎", needs_review: "!", skipped: "–" };
-
-/** The refine trace: each step, what it found, what it changed and on which passage of the ruling. */
-function Checks({ checks }: { checks: RefineCheck[] }) {
-  const { t } = useI18n();
-  const changed = checks.filter((c) => c.status === "corrected").length;
-  const review = checks.filter((c) => c.status === "needs_review").length;
-  return (
-    <details className="mt-3 text-[12px] leading-[18px] text-muted">
-      <summary className="cursor-pointer select-none">
-        {t("summary.checks")}: {changed} {t("summary.checks.corrected")} · {review} {t("summary.checks.review")}
-      </summary>
-      <ul className="mt-2 space-y-1">
-        {checks.map((c) => (
-          <li key={c.step}>
-            <span className="font-medium text-ink">
-              {MARK[c.status]} {c.step}
-            </span>
-            {c.findings.map((f, i) => (
-              <div key={i} className="ml-4">
-                {f.accepted ? "✎ " : "· "}
-                {f.reason}
-                {f.evidence && ` (${f.evidence})`}
-                {f.quote && <span className="block italic">“{f.quote}”</span>}
-                {f.why_not && <span className="block">{f.why_not}</span>}
-              </div>
-            ))}
-            {c.note && <div className="ml-4">{c.note}</div>}
-          </li>
-        ))}
-      </ul>
-    </details>
   );
 }
