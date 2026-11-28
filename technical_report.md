@@ -116,7 +116,16 @@ Recall first, then F2 = 5·TP / (4·N + submitted), N being the number of truly 
 
 These numbers are from our live run on our own database (`results/triage_pipeline.json`, mode LIVE). A judge's replay on a fresh clone gives:
 
-<!-- FILL-REPLAY -->
+| Fresh clone, empty database, `SERVE=0 make run` (replay, no key) | Result |
+|---|---|
+| Rulings loaded from the public dataset | 6,055 |
+| Kept by the candidate filter | 1,090 |
+| Read by Apertus (answers replayed) | 377, none missing |
+| Flagged as suspected relevant | 205 |
+| Rulings with a German and a French summary | 943; of the 205 flagged, 202 |
+| Kept rulings left without a summary (no recorded answer) | 147; of the 205 flagged, 3 |
+
+Measured on 28 Nov on a fresh clone of this branch (the run prints these counts; they are not in a `results/` file). The counts are lower than in our live run above because the public dataset holds 6,055 rulings and our own database also holds rulings added by later refreshes.
 
 ### How to run
 
@@ -141,7 +150,7 @@ make check                       # lint and tests
 
 `make run` starts the database, loads the corpus from the team's public dataset when the database is empty, scores the rulings and writes the summaries from the committed answers, then serves the interface. Every output is labelled `LIVE` or `REPLAY`.
 
-**Expected duration:** <!-- FILL-DURATION -->
+**Expected duration:** about 5 minutes for `SERVE=0 make run` in replay on a laptop, the download of the corpus included (measured twice on 28 Nov, fresh clone and empty database: 4 min 34 s and 3 min 30 s). A live run takes much longer and depends on the endpoint.
 
 
 ## License
