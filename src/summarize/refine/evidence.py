@@ -58,9 +58,10 @@ def passages(text: str) -> dict[str, str]:
                 previous = number
         if not starts:
             parts["reasons"] = text[reasons.end() : end].strip()
-        stops = [start for start, _ in starts[1:]] + [end]
-        for (start, label), stop in zip(starts, stops, strict=True):
-            parts[label] = text[start:stop].strip()
+        else:
+            stops = [start for start, _ in starts[1:]] + [end]
+            for (start, label), stop in zip(starts, stops, strict=True):
+                parts[label] = text[start:stop].strip()
     if operative:
         parts["operative"] = text[operative.start() :].strip()
     return {label: body for label, body in parts.items() if body}

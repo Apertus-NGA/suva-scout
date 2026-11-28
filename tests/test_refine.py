@@ -645,3 +645,16 @@ def test_a_rewording_may_not_bring_in_a_procedural_term():
         "brings in the term 'Einsprache'"
     ]
     assert new_terms("Die Einwände der Versicherten gegen das Gutachten sind unbegründet.", old, ctx) == []
+
+
+def test_a_ruling_with_a_reasoning_heading_but_no_numbered_consideration_is_one_reasons_passage():
+    """The docstring's promise: such a ruling has `reasons`. It used to raise (a strict zip of 0 starts and 1 stop)."""
+    text = (
+        "Sachverhalt:\nDie Versicherte verlangte eine Rente.\n\n"
+        "Erwägungen:\nDie Beschwerde ist offensichtlich unbegründet und wird abgewiesen.\n\n"
+        "Demnach erkennt das Bundesgericht:\nDie Beschwerde wird abgewiesen.\n"
+    )
+    parts = evidence.passages(text)
+    assert parts["reasons"] == "Die Beschwerde ist offensichtlich unbegründet und wird abgewiesen."
+    assert parts["facts"].endswith("Die Versicherte verlangte eine Rente.")
+    assert not any(label.startswith("E.") for label in parts)
