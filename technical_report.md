@@ -1,4 +1,4 @@
-# Technical report — `Suva Scout`, `<to fill: team name>`
+# Technical report — `Suva Scout`, `NGA - Need GPUs for Apertus`
 
 A deeper write-up than the README: what you built, how it works, and what the
 numbers say.
@@ -6,7 +6,7 @@ numbers say.
 - **Challenge partner:** Suva
 - **Challenge:** Identification of relevant Federal Court judgements and preparation of a legal summary
 - **Event:** On-site Zurich
-- **Team:** `<to fill: team name — members>`
+- **Team:** `NGA - Need GPUs for Apertus` — Ivan Lecomte (`@TheDiRocco`, lead), Rabah Nini (`@Rabah`), Katherine Langille (`@KatieLangille`)
 - **Demo:** `<to fill: link to video>`
 
 ## 1. Summary
@@ -98,7 +98,7 @@ Models not used at runtime (full list in `MODELS.md`): `openai/gpt-oss-120b` and
 
 ## 6. Reproducibility
 
-- **Commit:** `<to fill: submission commit>`.
+- **Commit:** code and recorded answers as of `0f57cdb` on the branch `reserve/full-pipeline`; the commits after it change only this report, the README and the licence line.
 - **Hardware:** a laptop with Docker; no GPU. The model runs behind `LLM_BASE_URL`.
 - **Determinism:** every Apertus call at temperature 0; the answers committed under `replay/llm/` reproduce the run without the gateway.
 
