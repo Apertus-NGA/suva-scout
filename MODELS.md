@@ -35,6 +35,7 @@ Each member fills their own rows: tool, every model actually used, and what for.
 | Member | Tool | Model(s) and version | Used for |
 |---|---|---|---|
 | to be confirmed by each member | Claude Code (coding agent; reads `CLAUDE.md`, which imports `AGENTS.md`) | Anthropic `claude-opus-5-5` (the session that wrote the compliance fixes of 28 Nov); other sessions' models to be confirmed | code, research, review |
+| to be confirmed by each member | Claude Code (coding agent) | Anthropic `claude-fable-5-2` (session of 28 Nov) | merging the branches, refreshing the replay store, the passage-splitter fix and its test, drafting `technical_report.md`, the submission clean-up |
 | to be confirmed by each member | Cursor (IDE agent; named as a reader of `AGENTS.md`) | to be confirmed by each member: the repo does not show whether or with which model it was used | to be confirmed |
 | to be confirmed by each member | any other chat or IDE assistant | to be confirmed by each member | to be confirmed |
 
